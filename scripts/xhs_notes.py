@@ -37,7 +37,11 @@ def wheel(n, stop_js):
     for _ in range(n):
         if eval_js(stop_js):
             return
-        cdp("Input.dispatchMouseEvent", type="mouseWheel", x=300, y=400, deltaX=0, deltaY=1500)
+        try:
+            cdp("Input.dispatchMouseEvent", type="mouseWheel", x=300, y=400, deltaX=0, deltaY=1500)
+        except Exception:
+            # 滚轮事件偶尔超时，退回直接改 scrollTop(加载得慢一些，但不中断)
+            eval_js("(()=>{for(const s of ['.note-scroller','.note-container']){const c=document.querySelector(s);if(c)c.scrollTop=c.scrollHeight}return 1})()")
         time.sleep(1.3)
 
 try:
@@ -74,7 +78,7 @@ for kw, lst in lists.items():
             seen.add(nid); pick.append((nid, x))
 notes = data.setdefault("notes", {})
 for nid, x in pick:
-    if nid in notes:
+    if nid in notes and notes[nid].get("comments"):
         continue
     goto(x[2].replace("/search_result/", "/explore/"))
     time.sleep(4)
